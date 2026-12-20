@@ -9,7 +9,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;padding:10px 12px;gap:10px;user-select:none;-webkit-user-select:none}
-.hud{display:flex;justify-content:space-between;background:var(--card);padding:10px 16px;border-radius:12px;font-weight:700;font-size:1.05rem;flex:none}
+.hud{display:flex;justify-content:space-between;background:var(--card);padding:10px 16px;border-radius:0 0 12px 12px;font-weight:700;font-size:1.05rem;flex:none}
 .hud span span{font-variant-numeric:tabular-nums}
 #wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 canvas{border-radius:14px;touch-action:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}

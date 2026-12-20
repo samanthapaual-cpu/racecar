@@ -4,15 +4,32 @@ cv.width = CW * 2; cv.height = CH * 2; ctx.scale(2, 2);        // sharp on phone
 const COLORS = ['#e5412d', '#f5a623', '#2bb673', '#9b59d0', '#ff5fa2', '#22b8cf'];
 let state = 'ready', carX, targetX, enemies, score, tick, frac = 0, last, prev = 0, overAt = 0, shake = 0, scroll = 0;
 let best = 0, btnDir = 0, keyDir = 0;
+let audioCtx;
 try { best = +localStorage.getItem('race-car-best') || 0; } catch (e) {}
+
+function tone(frequency, duration, type = 'sine', volume = 0.04, delay = 0){
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + duration + 0.02);
+  } catch (e) {}
+}
 
 function hud(){ document.getElementById('score').textContent = score; document.getElementById('best').textContent = best; }
 function setup(){ carX = targetX = (W - 3) / 2; enemies = []; score = 0; tick = 0; frac = 0; scroll = 0; hud(); }
-function start(){ setup(); state = 'play'; last = performance.now(); }
+function start(){ setup(); state = 'play'; last = performance.now(); tone(880, .08, 'sine', .025); }
 function clampX(x){ return Math.max(0, Math.min(W - 3, x)); }
 
 function crash(){
   state = 'over'; overAt = performance.now(); shake = 14;
+  tone(130, .35, 'sawtooth', .07); tone(80, .45, 'square', .04, .08);
   if (score > best){ best = score; try { localStorage.setItem('race-car-best', best); } catch (e) {} }
   hud();
   try { navigator.vibrate && navigator.vibrate(200); } catch (e) {}
@@ -26,6 +43,10 @@ function step(){
   const n = enemies.length;
   enemies = enemies.filter(e => e.y < H);
   score += n - enemies.length;                                  // +1 per car passed
+  if (score > 0 && n - enemies.length > 0){
+    tone(880, .08, 'square', .03);
+    tone(1175, .12, 'square', .035, .06);
+  }
   for (const e of enemies){
     if (e.y + 1 >= H - 2 && e.y <= H - 1 && e.x < carX + 2.8 && e.x + 2.8 > carX){ crash(); return; }
   }
